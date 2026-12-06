@@ -16,7 +16,14 @@ Unified motion architecture in `src/motion/` (`tokens.ts`, `engine.ts`, `hooks.t
 | **Navbar** | Link text-roll & underline draw | INTERACTIVE | Hover / `:focus-visible` | `350ms` / `300ms` `EASE_OUT` | Instant text/underline |
 | **Navbar** | Sliding `2px #0058DD` active-section indicator | SCROLL-LINKED | `IntersectionObserver` (`-45% 0px -50% 0px`) | `450ms EASE_OUT` | Instant snap |
 | **Navbar (Mobile)** | Full-screen drawer `clip-path` reveal | INTERACTIVE | Menu button click | `600ms EASE_OUT` | `200ms` opacity fade |
-| **Hero** | Photo `clip-path` reveal + inner scale `1.08 -> 1.0` | ENTRANCE | Load (`0ms`) | `1100ms` / `1800ms EASE_OUT` | Final state immediately |
+| **Hero** | `RW-01` Road Wedge `clip-path` reveal + inner scale `1.10 -> 1.0` | ENTRANCE | Load (`0ms`) | `1400ms` (`1000ms` mobile) / `2000ms EASE_OUT` | Final state immediately |
+| **Hero Strip** | Continuous dashed lane-line + sliding `3px #0058DD` active segment | INTERACTIVE | Click / Arrow keys | `450ms EASE_OUT` | Instant segment switch |
+| **Problem** | `LaneDivider` left-to-right draw | ENTRANCE | `IntersectionObserver` | `900ms EASE_OUT` | Final state immediately |
+| **Approach** | `RoadRibbon` vertical fill + `InspectionPoint` chainage activation | SCROLL-LINKED | `[60, 30]` + viewport centre | Linear / `250ms` | Final state immediately |
+| **Approach** | Row strips (`RW-01` wide, `RW-03` macro wipe, `RW-07` iris, `RW-06` split) | ENTRANCE | `IntersectionObserver` | `1000ms` / `1500ms EASE_OUT` | Final state immediately |
+| **Recurrence** | Dark asphalt curtain rise (`#161B26`) + `RW-07-DARK` iris reveal | SCROLL-LINKED / ENTRANCE | `[100, 55]` / `IntersectionObserver` | Linear / `1500ms EASE_OUT` | Final state immediately |
+| **Workflow** | Horizontal/vertical `RoadRibbon` fill + 5 `InspectionPoint`s + status rail | SCROLL-LINKED | `[70, 20]` | Linear / `300ms` | Final state immediately |
+| **Footer** | Calm block fade + `LaneDivider` draw | ENTRANCE | `IntersectionObserver` | `500ms` / `900ms` | Final state immediately |
 | **Hero** | Headline line-by-line mask rise | ENTRANCE | Load (`150ms`, `90ms` stagger) | `900ms EASE_OUT` | Final state immediately |
 | **Hero** | Illustrative scan line sweep (`2px` + `6%` wash) | ENTRANCE | Load (`1100ms`) | `1100ms EASE_IN_OUT` | Omitted |
 | **Hero** | Pothole boundary draw, leader, tag unfold, `0->94%` confidence count | ENTRANCE | Load (`1250ms–2300ms`) | `700ms` / `350ms` / `500ms` | Final state immediately |

@@ -1,18 +1,20 @@
 import React, { useRef, useState } from 'react';
 import { APPROACH_CONTENT } from '../../data/landingContent';
-import { Container, Eyebrow, NumberedMarker, Section, SectionHeading } from '../ui/Primitives';
-import { useMotionFrame, usePrefersReducedMotion, useScrollProgress } from '../../motion';
+import { IMAGE_MANIFEST } from '../../data/imageManifest';
+import { Container, Eyebrow, Section, SectionHeading } from '../ui/Primitives';
+import { InspectionPoint, PhotoFrame, RoadRibbon, SegmentTag } from '../ui/RoadComponents';
+import { useMotionFrame, useScrollProgress } from '../../motion';
+
+const ROW_CHAINAGES = ['CH 0+000', 'CH 0+240', 'CH 0+480', 'CH 0+720'];
 
 export const ApproachSection: React.FC = () => {
   const [listRef, lineProgress] = useScrollProgress<HTMLDivElement>({
     startOffset: 0.6,
-    endOffset: 0.5,
+    endOffset: 0.3,
   });
   const rowRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [activeIdx, setActiveIdx] = useState<number>(0);
-  const reduced = usePrefersReducedMotion();
 
-  // Single shared rAF loop with 8% hysteresis to avoid flicker
   useMotionFrame(() => {
     const vh = window.innerHeight || 900;
     const mid = vh * 0.5;
@@ -39,6 +41,13 @@ export const ApproachSection: React.FC = () => {
     }
   });
 
+  const rowSlots = [
+    IMAGE_MANIFEST['RW-01'],
+    IMAGE_MANIFEST['RW-03'],
+    IMAGE_MANIFEST['RW-07-LIGHT'],
+    IMAGE_MANIFEST['RW-06'],
+  ];
+
   return (
     <Section id="approach" theme="soft" labelledBy="approach-heading">
       <Container>
@@ -54,22 +63,15 @@ export const ApproachSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Connected typographic index with continuous vertical blue line & node dots */}
-        <div ref={listRef} className="relative md:pl-unit-32 border-t border-outline">
-          <div
-            aria-hidden="true"
-            className="hidden md:block absolute left-[5px] top-0 bottom-0 w-[2px] bg-outline"
-          />
-          <div
-            aria-hidden="true"
-            className="hidden md:block absolute left-[5px] top-0 bottom-0 w-[2px] bg-primary origin-top"
-            style={{
-              transform: `scaleY(${reduced ? 1 : lineProgress})`,
-            }}
-          />
+        {/* Connected typographic index with RoadRibbon down the left + InspectionPoints */}
+        <div ref={listRef} className="relative pl-[28px] md:pl-[40px] border-t border-outline">
+          <div className="absolute left-0 top-0 bottom-0">
+            <RoadRibbon orientation="vertical" progress={lineProgress} />
+          </div>
 
           {APPROACH_CONTENT.rows.map((row, idx) => {
             const isCurrent = idx === activeIdx;
+            const slot = rowSlots[idx];
 
             return (
               <div
@@ -79,21 +81,9 @@ export const ApproachSection: React.FC = () => {
                 }}
                 className="relative py-unit-24 lg:py-unit-32 border-b border-outline grid grid-cols-4 md:grid-cols-8 lg:grid-cols-12 gap-x-unit-24 gap-y-unit-24 items-center"
               >
-                {/* Node dot on continuous vertical line */}
-                <span
-                  aria-hidden="true"
-                  className={`hidden md:block absolute -left-[32px] top-1/2 -translate-y-1/2 w-[12px] h-[12px] rounded-full border-2 transition-colors duration-300 ${
-                    isCurrent
-                      ? 'bg-primary border-primary'
-                      : idx < activeIdx
-                      ? 'bg-surface border-primary'
-                      : 'bg-surface border-outline'
-                  }`}
-                />
-
-                {/* Label + Numeral (columns 1–4) */}
-                <div className="col-span-4 md:col-span-3 lg:col-span-4 flex items-baseline gap-unit-16">
-                  <NumberedMarker num={row.num} active={isCurrent} />
+                {/* Label + InspectionPoint with chainage */}
+                <div className="col-span-4 md:col-span-3 lg:col-span-4 flex flex-col gap-[8px]">
+                  <InspectionPoint chainage={`${row.num} · ${ROW_CHAINAGES[idx]}`} active={isCurrent} />
                   <h3
                     className={`type-approach-display transition-colors duration-300 ${
                       isCurrent ? 'text-on-surface' : 'text-on-surface-secondary'
@@ -103,7 +93,7 @@ export const ApproachSection: React.FC = () => {
                   </h3>
                 </div>
 
-                {/* Description (columns 5–7) */}
+                {/* Description */}
                 <div className="col-span-4 md:col-span-5 lg:col-span-3">
                   <p
                     className={`type-body max-w-[60ch] transition-colors duration-300 ${
@@ -114,69 +104,70 @@ export const ApproachSection: React.FC = () => {
                   </p>
                 </div>
 
-                {/* Large 3:2 image strip (columns 8–12, 5 grid cols) — always visible */}
+                {/* 5-col 3:2 strip using all 4 treatments */}
                 <div className="col-span-4 md:col-span-8 lg:col-span-5">
-                  <div className="relative w-full aspect-[3/2] max-h-[220px] overflow-hidden rounded-none bg-outline/20">
-                    <img
-                      src={row.image}
-                      alt={row.imageAlt}
-                      width={540}
-                      height={360}
-                      loading="eager"
-                      decoding="async"
-                      className="w-full h-full object-cover object-center rounded-none select-none"
-                    />
-
-                    {/* Distinct per-row visual overlay */}
+                  <PhotoFrame
+                    slot={slot}
+                    reveal={idx === 2 ? 'iris' : 'macro'}
+                    irisOrigin="62% 52%"
+                    imgClassName={isCurrent ? 'scale-100' : 'scale-[1.04]'}
+                    className="w-full aspect-[3/2] max-h-[230px]"
+                  >
                     {idx === 0 && (
-                      <svg
-                        className="absolute inset-0 w-full h-full pointer-events-none"
-                        viewBox="0 0 1440 780"
-                        preserveAspectRatio="none"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M 885 538 L 968 530 L 1065 546 L 1128 582 L 1142 608 L 1098 638 L 1002 648 L 892 634 L 824 598 L 808 564 L 845 542 Z"
-                          fill="#0058DD"
-                          fillOpacity="0.1"
-                          stroke="#0058DD"
-                          strokeWidth="3"
+                      <>
+                        <svg
+                          className="absolute inset-0 w-full h-full pointer-events-none"
+                          viewBox="0 0 1440 780"
+                          preserveAspectRatio="none"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M 885 538 L 968 530 L 1065 546 L 1128 582 L 1142 608 L 1098 638 L 1002 648 L 892 634 L 824 598 L 808 564 L 845 542 Z"
+                            fill="#0058DD"
+                            fillOpacity="0.1"
+                            stroke="#0058DD"
+                            strokeWidth="3"
+                          />
+                        </svg>
+                        <SegmentTag
+                          title="Potential pothole · 94%"
+                          className="absolute right-[12px] top-[12px]"
                         />
-                      </svg>
+                      </>
                     )}
 
                     {idx === 1 && (
-                      <div className="absolute right-[12px] top-[12px] bg-surface/[0.94] rounded-tag border-l-2 border-primary px-[12px] py-[8px] flex items-center gap-[6px]">
-                        <span className="w-[18px] h-[4px] bg-primary-tint" />
-                        <span className="w-[18px] h-[4px] bg-primary" />
-                        <span className="w-[18px] h-[4px] bg-primary-tint" />
-                        <span className="type-mono-caption text-on-surface ml-[6px]">
-                          Moderate
-                        </span>
-                      </div>
+                      <SegmentTag title="Severity: Moderate" className="absolute right-[12px] top-[12px]">
+                        <div className="flex items-center gap-[4px]">
+                          <span className="w-[18px] h-[4px] bg-primary-tint" />
+                          <span className="w-[18px] h-[4px] bg-primary" />
+                          <span className="w-[18px] h-[4px] bg-primary-tint" />
+                        </div>
+                      </SegmentTag>
                     )}
 
                     {idx === 2 && (
-                      <div className="absolute right-[12px] top-[12px] bg-surface/[0.94] rounded-tag border-l-2 border-primary px-[12px] py-[8px]">
-                        <div className="type-mono-caption text-on-surface">
-                          Score 68 · High
-                        </div>
-                        <div className="type-mono-caption text-on-surface-secondary mt-[2px]">
-                          Sev 24 · Traffic 18 · Repeat 10
-                        </div>
-                      </div>
+                      <>
+                        <svg
+                          className="absolute inset-0 w-full h-full pointer-events-none"
+                          viewBox="0 0 600 400"
+                          preserveAspectRatio="none"
+                          aria-hidden="true"
+                        >
+                          <line x1="120" y1="220" x2="480" y2="170" stroke="#0058DD" strokeWidth="14" strokeOpacity="0.22" />
+                          <line x1="120" y1="220" x2="480" y2="170" stroke="#0058DD" strokeWidth="3" />
+                        </svg>
+                        <SegmentTag
+                          title="Priority score 68 · High"
+                          className="absolute right-[12px] top-[12px]"
+                        />
+                      </>
                     )}
 
                     {idx === 3 && (
                       <div className="absolute inset-y-0 left-1/2 w-[2px] bg-surface pointer-events-none" />
                     )}
-
-                    <div className="absolute left-[12px] bottom-[12px] bg-surface/[0.94] px-[10px] py-[4px] rounded-tag">
-                      <span className="type-mono-caption text-on-surface">
-                        {row.stripCaption}
-                      </span>
-                    </div>
-                  </div>
+                  </PhotoFrame>
                 </div>
               </div>
             );

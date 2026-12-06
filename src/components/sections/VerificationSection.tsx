@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { VERIFICATION_CONTENT } from '../../data/landingContent';
+import { IMAGE_MANIFEST } from '../../data/imageManifest';
 import {
-  AnnotationTag,
   Container,
   Eyebrow,
   Reveal,
@@ -9,6 +9,7 @@ import {
   SectionHeading,
   StatusIndicator,
 } from '../ui/Primitives';
+import { SegmentTag } from '../ui/RoadComponents';
 import { useMotionFrame, usePrefersReducedMotion, useReveal } from '../../motion';
 
 export const VerificationSection: React.FC = () => {
@@ -21,7 +22,9 @@ export const VerificationSection: React.FC = () => {
   const [hasInteracted, setHasInteracted] = useState<boolean>(false);
   const [dragging, setDragging] = useState<boolean>(false);
 
-  // Intro demonstration: 50 -> 72 -> 34 -> 50 once, cancelled immediately on interaction
+  const rw05 = IMAGE_MANIFEST['RW-05'];
+  const rw06 = IMAGE_MANIFEST['RW-06'];
+
   useEffect(() => {
     if (reduced || hasInteracted || !inView) return;
     const t1 = window.setTimeout(() => { targetPctRef.current = 72; }, 250);
@@ -34,7 +37,6 @@ export const VerificationSection: React.FC = () => {
     };
   }, [inView, hasInteracted, reduced]);
 
-  // Single shared rAF loop lerping displayed slider position toward target (lerp 0.2)
   useMotionFrame(() => {
     if (reduced) {
       if (displayPctRef.current !== targetPctRef.current) {
@@ -114,16 +116,19 @@ export const VerificationSection: React.FC = () => {
               updateFromClientX(e.clientX);
             }}
             style={{ touchAction: 'pan-y' }}
-            className="relative w-full aspect-[4/3] md:aspect-[16/9] max-h-[760px] overflow-hidden rounded-none select-none bg-surface-soft cursor-pointer"
+            className="relative w-full aspect-[4/5] md:aspect-[2/1] md:min-h-[70vh] max-h-[820px] overflow-hidden rounded-none select-none bg-surface-soft cursor-pointer"
           >
             <img
-              src="/images/hero-before.jpg"
-              alt="Before repair: weathered asphalt road with foreground pothole"
-              width={1440}
-              height={810}
+              src={rw05.src}
+              srcSet={rw05.srcSet}
+              sizes={rw05.sizes}
+              alt={rw05.alt}
+              width={rw05.width}
+              height={rw05.height}
               loading="eager"
               decoding="async"
-              className="absolute inset-0 w-full h-full object-cover object-[center_70%] rounded-none"
+              style={{ objectPosition: rw05.focalPoint }}
+              className="absolute inset-0 w-full h-full object-cover rounded-none"
             />
 
             <div
@@ -131,23 +136,28 @@ export const VerificationSection: React.FC = () => {
               style={{ clipPath: `inset(0 0 0 ${splitPct}%)` }}
             >
               <img
-                src="/images/hero-after.jpg"
-                alt="After repair: freshly rolled darker asphalt patch in the exact same road location"
-                width={1440}
-                height={810}
+                src={rw06.src}
+                srcSet={rw06.srcSet}
+                sizes={rw06.sizes}
+                alt={rw06.alt}
+                width={rw06.width}
+                height={rw06.height}
                 loading="eager"
                 decoding="async"
-                className="w-full h-full object-cover object-[center_70%] rounded-none"
+                style={{ objectPosition: rw06.focalPoint }}
+                className="w-full h-full object-cover rounded-none"
               />
             </div>
 
-            <AnnotationTag
+            <SegmentTag
+              segment="SEG-04 · CH 0+240"
               title="Before"
               className={`absolute left-[20px] md:left-[var(--page-gutter)] top-[20px] md:top-unit-32 z-10 transition-opacity duration-200 ${
                 splitPct < 14 ? 'opacity-0' : 'opacity-100'
               }`}
             />
-            <AnnotationTag
+            <SegmentTag
+              segment="SEG-04 · CH 0+240"
               title="After"
               className={`absolute right-[20px] md:right-[var(--page-gutter)] top-[20px] md:top-unit-32 z-10 transition-opacity duration-200 ${
                 splitPct > 86 ? 'opacity-0' : 'opacity-100'
@@ -162,6 +172,7 @@ export const VerificationSection: React.FC = () => {
               <span className="type-mono-caption text-on-surface-secondary">Drag to compare</span>
             </div>
 
+            {/* 3px white dashed lane-marking divider + 48px handle */}
             <div
               role="slider"
               tabIndex={0}
@@ -181,7 +192,9 @@ export const VerificationSection: React.FC = () => {
               style={{ left: `${splitPct}%` }}
               className="absolute top-0 bottom-0 z-20 -translate-x-1/2 flex flex-col items-center cursor-grab active:cursor-grabbing touch-none focus-visible:outline-none group"
             >
-              <div className="w-[2px] flex-1 bg-surface" />
+              <svg aria-hidden="true" viewBox="0 0 4 400" preserveAspectRatio="none" className="w-[3px] flex-1">
+                <line x1="2" y1="0" x2="2" y2="400" stroke="#FFFFFF" strokeWidth="3" strokeDasharray="14 10" />
+              </svg>
               <div
                 className={`rounded-full bg-surface border border-outline shadow-[0_2px_10px_rgba(54,64,86,0.12)] group-focus-visible:ring-2 group-focus-visible:ring-primary group-focus-visible:ring-offset-2 flex items-center justify-center shrink-0 transition-all duration-200 ${
                   dragging
@@ -194,7 +207,9 @@ export const VerificationSection: React.FC = () => {
                   <path d="M12.5 1.5L17 6L12.5 10.5" stroke="#364056" strokeWidth="1.5" strokeLinecap="square" />
                 </svg>
               </div>
-              <div className="w-[2px] flex-1 bg-surface" />
+              <svg aria-hidden="true" viewBox="0 0 4 400" preserveAspectRatio="none" className="w-[3px] flex-1">
+                <line x1="2" y1="0" x2="2" y2="400" stroke="#FFFFFF" strokeWidth="3" strokeDasharray="14 10" />
+              </svg>
             </div>
           </div>
         </div>

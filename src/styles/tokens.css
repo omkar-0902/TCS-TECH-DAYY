@@ -13,6 +13,20 @@
   --color-hairline-blue: #6985B4;
   --color-outline: #D8DBE3;
 
+  --asphalt-950: #12161F;
+  --asphalt-900: #161B26;
+  --asphalt-800: #202736;
+  --asphalt-700: #2D3548;
+  --marking-white: #F4F6FA;
+  --on-dark-accent: #9AC2FF;
+
+  --color-asphalt-950: #12161F;
+  --color-asphalt-900: #161B26;
+  --color-asphalt-800: #202736;
+  --color-asphalt-700: #2D3548;
+  --color-marking-white: #F4F6FA;
+  --color-on-dark-accent: #9AC2FF;
+
   --radius-none: 0px;
   --radius-tag: 2px;
   --radius-DEFAULT: 4px;
@@ -53,6 +67,20 @@
   --color-on-surface-secondary: #41537A;
   --color-hairline-blue: #6985B4;
   --color-outline: #D8DBE3;
+
+  --asphalt-950: #12161F;
+  --asphalt-900: #161B26;
+  --asphalt-800: #202736;
+  --asphalt-700: #2D3548;
+  --marking-white: #F4F6FA;
+  --on-dark-accent: #9AC2FF;
+
+  --color-asphalt-950: #12161F;
+  --color-asphalt-900: #161B26;
+  --color-asphalt-800: #202736;
+  --color-asphalt-700: #2D3548;
+  --color-marking-white: #F4F6FA;
+  --color-on-dark-accent: #9AC2FF;
 
   --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
   --ease-hover: ease-in-out;
@@ -306,7 +334,11 @@ footer[id] {
 @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes lineRise { from { transform: translateY(105%); } to { transform: translateY(0); } }
 @keyframes imgClip { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes imgSettle { from { transform: scale(1.08); } to { transform: scale(1); } }
+@keyframes roadWedge {
+  from { clip-path: polygon(62% 44%, 62% 44%, 100% 100%, 0% 100%); }
+  to { clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%); }
+}
+@keyframes imgSettle { from { transform: scale(1.1); } to { transform: scale(1); } }
 @keyframes strokeDraw { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
 @keyframes tagUnfold { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes barFill { from { transform: scaleX(0); } to { transform: scaleX(0.94); } }
@@ -331,8 +363,8 @@ footer[id] {
 .anim .anim-rise-1 { display: block; transform: translateY(105%); animation: lineRise 900ms var(--ease-out) 150ms forwards; }
 .anim .anim-rise-2 { display: block; transform: translateY(105%); animation: lineRise 900ms var(--ease-out) 240ms forwards; }
 .anim .anim-fade-body { opacity: 0; animation: fadeUp 700ms var(--ease-out) 350ms forwards; }
-.anim .anim-img-wrap { clip-path: inset(0 0 100% 0); animation: imgClip 1400ms var(--ease-out) 400ms forwards; }
-.anim .anim-img-inner { transform: scale(1.08); animation: imgSettle 2000ms var(--ease-out) 400ms forwards; }
+.anim .anim-img-wrap { clip-path: polygon(62% 44%, 62% 44%, 100% 100%, 0% 100%); animation: roadWedge 1400ms var(--ease-out) 0ms forwards; }
+.anim .anim-img-inner { transform: scale(1.1); animation: imgSettle 2000ms var(--ease-out) 0ms forwards; }
 .anim .anim-boundary { stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: strokeDraw 700ms var(--ease-out) 1250ms forwards; }
 .anim .anim-leader { stroke-dasharray: 200; stroke-dashoffset: 200; animation: strokeDraw 350ms var(--ease-out) 1500ms forwards; }
 .anim .anim-tag { clip-path: inset(0 100% 0 0); animation: tagUnfold 350ms var(--ease-out) 1650ms forwards; }

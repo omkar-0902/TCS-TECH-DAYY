@@ -1,11 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { HERO_STEPS } from '../data/landingContent';
-import { AnnotationTag, ArrowIcon, NumberedMarker } from './ui/Primitives';
+import { IMAGE_MANIFEST } from '../data/imageManifest';
+import { ArrowIcon, NumberedMarker } from './ui/Primitives';
+import { SegmentTag } from './ui/RoadComponents';
 import { motionEngine, usePrefersReducedMotion, useScrollProgress } from '../motion';
 
 interface HeroProps {
   onAction?: (action: 'sign-in' | 'get-started') => void;
 }
+
+const CHAINAGE_MARKS = ['CH 0+000', 'CH 0+240', 'CH 0+480', 'CH 0+720'];
 
 export const Hero: React.FC<HeroProps> = ({ onAction }) => {
   const [activeStep, setActiveStep] = useState<1 | 2 | 3 | 4>(1);
@@ -16,10 +20,10 @@ export const Hero: React.FC<HeroProps> = ({ onAction }) => {
     endOffset: -1,
   });
 
+  const rw01 = IMAGE_MANIFEST['RW-01'];
   const current = HERO_STEPS[activeStep - 1];
   const parallaxY = reduced ? 0 : Math.round(scrollProgress * 44);
 
-  // Confidence count-up (0 -> 94% over 500ms starting at 1800ms)
   useEffect(() => {
     if (reduced) {
       setConfidenceCount(94);
@@ -99,13 +103,15 @@ export const Hero: React.FC<HeroProps> = ({ onAction }) => {
         {/* Full-Bleed 4:5 Photograph */}
         <div className="relative w-full aspect-[4/5] overflow-hidden rounded-none bg-[var(--hero-sky)]">
           <img
-            src="/images/hero-before.jpg"
-            alt="Weathered asphalt road with foreground pothole"
+            src={rw01.src}
+            srcSet={rw01.srcSet}
+            sizes="100vw"
+            alt={rw01.alt}
             width={800}
             height={1000}
             loading="eager"
             fetchPriority="high"
-            className="w-full h-full object-cover object-[66%_75%] saturate-[0.85] contrast-[1.04] rounded-none select-none"
+            className="w-full h-full object-cover object-[66%_75%] rounded-none select-none"
           />
           <div
             aria-hidden="true"
@@ -134,9 +140,11 @@ export const Hero: React.FC<HeroProps> = ({ onAction }) => {
             <path d="M 395 662 V 608 H 425" fill="none" stroke="#0058DD" strokeWidth="1.5" />
           </svg>
 
-          <AnnotationTag
+          <SegmentTag
+            segment="SEG-04 · CH 0+240"
+            inspectionRef="INS-0412"
             title={current.tagTitle}
-            className="absolute right-[20px] top-[52%] z-20"
+            className="absolute right-[20px] top-[50%] z-20"
           >
             {activeStep === 1 && (
               <div className="flex items-center gap-[8px]">
@@ -148,7 +156,7 @@ export const Hero: React.FC<HeroProps> = ({ onAction }) => {
                 </span>
               </div>
             )}
-          </AnnotationTag>
+          </SegmentTag>
         </div>
 
         {/* Mobile 4-segment stepper */}
@@ -198,37 +206,45 @@ export const Hero: React.FC<HeroProps> = ({ onAction }) => {
       <div className="hidden md:block">
         <section
           ref={stageRef}
-          className="relative w-full h-[calc(100svh-116px)] min-h-[640px] max-h-[920px] overflow-hidden rounded-none bg-[var(--hero-sky)]"
+          className="relative w-full h-[calc(100svh-124px)] min-h-[640px] max-h-[920px] overflow-hidden rounded-none bg-[var(--hero-sky)]"
         >
-          {/* Sky-extended full-bleed photograph aligned to bottom, feathered at top */}
-          <div
-            className="anim-img-wrap absolute inset-x-0 bottom-0 h-[52%] lg:h-[48%] rounded-none"
-            style={{
-              WebkitMaskImage:
-                'linear-gradient(to bottom, transparent 0%, black 30%, black 100%)',
-              maskImage:
-                'linear-gradient(to bottom, transparent 0%, black 30%, black 100%)',
-            }}
-          >
+          {/* Full-bleed continuous highway photograph (zero white gap above) */}
+          <div className="anim-img-wrap absolute inset-0 w-full h-full rounded-none">
             <img
-              src="/images/hero-before.jpg"
-              alt="Weathered two-lane asphalt road with foreground pothole in right lane"
-              width={1920}
-              height={1080}
+              src={rw01.src}
+              srcSet={rw01.srcSet}
+              sizes={rw01.sizes}
+              alt={rw01.alt}
+              width={rw01.width}
+              height={rw01.height}
               loading="eager"
               fetchPriority="high"
               style={{
-                transformOrigin: activeStep === 2 ? '72% 80%' : 'center center',
+                objectPosition: rw01.focalPoint,
+                transformOrigin: activeStep === 2 ? '68% 82%' : 'center center',
                 transform:
                   activeStep === 2
                     ? 'scale(1.1)'
                     : `translate3d(0, ${parallaxY}px, 0) scale(1)`,
                 transition: 'transform 900ms cubic-bezier(0.33, 1, 0.68, 1)',
               }}
-              className="anim-img-inner w-full h-full object-cover object-[62%_88%] saturate-[0.85] contrast-[1.04] rounded-none select-none"
+              className="anim-img-inner w-full h-full object-cover rounded-none select-none"
             />
 
-            {/* Illustrative 2px #0058DD scan line + trailing 6% blue wash (1100ms, never crosses text) */}
+            {/* Subtle top-left sky scrim for AA contrast over distant scrubland (no opaque block) */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-[56%] bg-gradient-to-b from-[#EAEFF5]/80 via-[#EAEFF5]/40 to-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 top-0 w-[62%] h-[72%] bg-gradient-to-r from-[#EAEFF5]/75 via-[#EAEFF5]/40 to-transparent"
+              style={{
+                WebkitMaskImage: 'linear-gradient(to bottom, black 55%, transparent 100%)',
+                maskImage: 'linear-gradient(to bottom, black 55%, transparent 100%)',
+              }}
+            />
+
             {!reduced && (
               <div
                 aria-hidden="true"
@@ -240,7 +256,7 @@ export const Hero: React.FC<HeroProps> = ({ onAction }) => {
             )}
           </div>
 
-          {/* ONE LEFT-ALIGNED TEXT STACK ON SKY (columns 1 to 8) */}
+          {/* ONE LEFT-ALIGNED TEXT STACK ON SKY */}
           <div className="relative z-10 page-container pt-[88px] lg:pt-[96px] grid grid-cols-12 gap-x-unit-24">
             <div className="col-span-10 lg:col-span-8 flex flex-col items-start">
               <div className="inline-flex items-center gap-[12px] mb-[14px] lg:mb-[16px]">
@@ -307,37 +323,39 @@ export const Hero: React.FC<HeroProps> = ({ onAction }) => {
             aria-hidden="true"
           >
             <path
-              d="M 885 594 L 980 584 L 1085 596 L 1165 628 L 1185 668 L 1135 712 L 1020 726 L 892 710 L 820 672 L 808 626 Z"
+              d="M 845 604 L 965 596 L 1095 612 L 1185 650 L 1205 696 L 1145 742 L 1015 756 L 875 738 L 790 692 L 775 642 Z"
               fill="#0058DD"
               fillOpacity="0.06"
             />
             <path
               className="boundary-path anim-boundary transition-[stroke-width] duration-200"
-              d="M 885 594 L 980 584 L 1085 596 L 1165 628 L 1185 668 L 1135 712 L 1020 726 L 892 710 L 820 672 L 808 626 Z"
+              d="M 845 604 L 965 596 L 1095 612 L 1185 650 L 1205 696 L 1145 742 L 1015 756 L 875 738 L 790 692 L 775 642 Z"
               fill="none"
               stroke="#0058DD"
               strokeWidth="2"
               strokeLinejoin="round"
             />
             <g stroke="#0058DD" strokeWidth="1.5" fill="none">
-              <path d="M 804 592 V 580 H 816" />
-              <path d="M 1177 580 H 1189 V 592" />
-              <path d="M 804 718 V 730 H 816" />
-              <path d="M 1177 730 H 1189 V 718" />
+              <path d="M 771 602 V 590 H 783" />
+              <path d="M 1197 590 H 1209 V 602" />
+              <path d="M 771 748 V 760 H 783" />
+              <path d="M 1197 760 H 1209 V 748" />
             </g>
             <path
               className="anim-leader"
-              d="M 980 584 V 536 H 1024"
+              d="M 965 596 V 544 H 1015"
               fill="none"
               stroke="#0058DD"
               strokeWidth="1"
             />
           </svg>
 
-          {/* ONE AnnotationTag attached by short leader */}
-          <AnnotationTag
+          {/* ONE SegmentTag attached by short leader */}
+          <SegmentTag
+            segment="SEG-04 · CH 0+240"
+            inspectionRef="INS-0412"
             title={current.tagTitle}
-            className="anim-tag absolute z-20 right-[var(--page-gutter)] lg:right-auto lg:left-[71%] top-[63%]"
+            className="anim-tag absolute z-20 right-[var(--page-gutter)] lg:right-auto lg:left-[70.5%] top-[62%]"
           >
             {activeStep === 1 && (
               <div className="flex items-center gap-[10px]">
@@ -364,51 +382,82 @@ export const Hero: React.FC<HeroProps> = ({ onAction }) => {
                 Score 68 / 100 · High
               </div>
             )}
-          </AnnotationTag>
+          </SegmentTag>
 
-          {/* Single 12px mono caption at bottom-left */}
+          {/* Single 12px mono caption bottom-left */}
           <div className="absolute left-[var(--page-gutter)] bottom-unit-16 z-20 bg-surface/[0.94] px-[10px] py-[4px] rounded-tag">
             <span className="type-mono-caption text-on-surface-secondary tabular-nums">
-              Segment 04 · 12.9716° N, 77.5946° E · Illustrative detection · Sample data
+              {rw01.caption}
             </span>
           </div>
         </section>
 
-        {/* FOUR-STEP READOUT STRIP */}
+        {/* FOUR-STEP READOUT STRIP with continuous dashed lane-line + sliding 3px blue segment */}
         <section
           aria-label="Lifecycle Readout Strip"
           className="w-full bg-surface border-b border-outline"
         >
-          <div className="page-container py-[20px] grid grid-cols-2 lg:grid-cols-12 gap-unit-24">
-            {HERO_STEPS.map((item, idx) => {
-              const isActive = item.step === activeStep;
-              return (
-                <button
-                  key={item.step}
-                  type="button"
-                  onClick={() => setActiveStep(item.step)}
-                  onKeyDown={(e) => handleStripKeyDown(e, idx)}
-                  aria-pressed={isActive}
-                  className={`col-span-1 lg:col-span-3 text-left pt-[14px] transition-colors duration-300 ${
-                    isActive ? 'border-t-[3px] border-primary' : 'border-t border-outline'
-                  }`}
-                >
-                  <div className="mb-[4px]">
-                    <NumberedMarker num={item.num} active={isActive} />
-                  </div>
-                  <div
-                    className={`font-display text-[24px] leading-[1.2] font-medium mb-[4px] ${
-                      isActive ? 'text-on-surface' : 'text-on-surface-secondary'
-                    }`}
+          <div className="page-container pt-[16px] pb-[20px]">
+            {/* Continuous dashed lane-line with sliding 3px solid blue active segment */}
+            <div className="relative w-full h-[14px] mb-[12px]">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 1200 4"
+                preserveAspectRatio="none"
+                className="w-full h-[2px] block mt-[6px]"
+              >
+                <line
+                  x1="0"
+                  y1="2"
+                  x2="1200"
+                  y2="2"
+                  stroke="#D8DBE3"
+                  strokeWidth="2"
+                  strokeDasharray="16 12"
+                />
+              </svg>
+              <div
+                aria-hidden="true"
+                className="absolute top-[5px] left-0 h-[3px] w-1/4 bg-primary transition-transform duration-450"
+                style={{
+                  transform: `translateX(${(activeStep - 1) * 100}%)`,
+                  transitionTimingFunction: 'cubic-bezier(0.33, 1, 0.68, 1)',
+                }}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 lg:grid-cols-12 gap-unit-24">
+              {HERO_STEPS.map((item, idx) => {
+                const isActive = item.step === activeStep;
+                return (
+                  <button
+                    key={item.step}
+                    type="button"
+                    onClick={() => setActiveStep(item.step)}
+                    onKeyDown={(e) => handleStripKeyDown(e, idx)}
+                    aria-pressed={isActive}
+                    className="col-span-1 lg:col-span-3 text-left transition-colors duration-300"
                   >
-                    {item.label}
-                  </div>
-                  <div className="type-mono-readout text-on-surface-secondary tabular-nums">
-                    {item.readout}
-                  </div>
-                </button>
-              );
-            })}
+                    <div className="flex items-center justify-between mb-[4px]">
+                      <NumberedMarker num={item.num} active={isActive} />
+                      <span className="font-mono text-[12px] tracking-[0.08em] text-on-surface-secondary">
+                        {CHAINAGE_MARKS[idx]}
+                      </span>
+                    </div>
+                    <div
+                      className={`font-display text-[24px] leading-[1.2] font-medium mb-[4px] ${
+                        isActive ? 'text-on-surface' : 'text-on-surface-secondary'
+                      }`}
+                    >
+                      {item.label}
+                    </div>
+                    <div className="type-mono-readout text-on-surface-secondary tabular-nums">
+                      {item.readout}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </section>
       </div>

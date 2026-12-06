@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CAPABILITIES_CONTENT } from '../../data/landingContent';
+import { IMAGE_MANIFEST } from '../../data/imageManifest';
 import {
-  AnnotationTag,
   Container,
   Eyebrow,
   NumberedMarker,
@@ -9,6 +9,7 @@ import {
   SectionHeading,
   StatusIndicator,
 } from '../ui/Primitives';
+import { InspectionPoint, SegmentTag } from '../ui/RoadComponents';
 import { HOVER_CROSSFADE, MOTION_TIMING, usePrefersReducedMotion } from '../../motion';
 
 interface CapabilityViewportProps {
@@ -23,10 +24,13 @@ const CapabilityViewport: React.FC<CapabilityViewportProps> = ({
   onToggleDetectionMode,
 }) => {
   const reduced = usePrefersReducedMotion();
+  const rw02 = IMAGE_MANIFEST['RW-02'];
+  const rw03 = IMAGE_MANIFEST['RW-03'];
+  const rw07 = IMAGE_MANIFEST['RW-07-LIGHT'];
+  const rw08 = IMAGE_MANIFEST['RW-08'];
 
   return (
     <div className="w-full bg-surface-soft rounded-none overflow-hidden">
-      {/* Single top hairline separating viewport header from visual */}
       <div className="px-unit-24 py-unit-16 bg-surface border-b border-outline flex items-center justify-between gap-unit-16">
         <span className="type-mono-caption text-on-surface">
           {CAPABILITIES_CONTENT.items[activeIndex]?.num} ·{' '}
@@ -48,16 +52,18 @@ const CapabilityViewport: React.FC<CapabilityViewportProps> = ({
           <div className="flex flex-col gap-unit-24">
             <div className="relative w-full aspect-[4/3] max-h-[280px] overflow-hidden rounded-none">
               <img
-                src="/images/hero-before.jpg"
-                alt="Field inspection road photograph"
-                width={720}
-                height={540}
+                src={rw02.src}
+                srcSet={rw02.srcSet}
+                sizes={rw02.sizes}
+                alt={rw02.alt}
+                width={rw02.width}
+                height={rw02.height}
                 loading="eager"
-                className="w-full h-full object-cover object-[66%_72%] rounded-none"
+                className="w-full h-full object-cover rounded-none"
               />
               <div className="absolute left-[12px] bottom-[12px] bg-surface/[0.94] px-[10px] py-[4px] rounded-tag">
                 <span className="type-mono-caption text-on-surface">
-                  Segment 04 · 12.9716° N, 77.5946° E
+                  SEG-04 · CH 0+240 · 12.9716° N, 77.5946° E
                 </span>
               </div>
             </div>
@@ -98,34 +104,34 @@ const CapabilityViewport: React.FC<CapabilityViewportProps> = ({
             </div>
             <div className="relative w-full aspect-[4/3] max-h-[300px] overflow-hidden rounded-none">
               <img
-                src={noDetectionMode ? '/images/hero-after.jpg' : '/images/hero-before.jpg'}
-                alt={
-                  noDetectionMode
-                    ? 'Asphalt road surface with no pothole detected'
-                    : 'Asphalt road surface with AI pothole boundary suggestion'
-                }
-                width={720}
-                height={540}
+                src={noDetectionMode ? rw03.src : rw02.src}
+                srcSet={noDetectionMode ? rw03.srcSet : rw02.srcSet}
+                sizes={rw02.sizes}
+                alt={noDetectionMode ? rw03.alt : rw02.alt}
+                width={rw02.width}
+                height={rw02.height}
                 loading="lazy"
-                className="w-full h-full object-cover object-[66%_72%] rounded-none"
+                className="w-full h-full object-cover rounded-none"
               />
               {!noDetectionMode && (
                 <svg
                   className="absolute inset-0 w-full h-full pointer-events-none"
-                  viewBox="0 0 1440 780"
+                  viewBox="0 0 800 600"
                   preserveAspectRatio="none"
                   aria-hidden="true"
                 >
                   <path
-                    d="M 885 538 L 968 530 L 1065 546 L 1128 582 L 1142 608 L 1098 638 L 1002 648 L 892 634 L 824 598 L 808 564 L 845 542 Z"
+                    d="M 220 260 L 360 235 L 540 250 L 630 315 L 645 380 L 560 445 L 380 465 L 220 430 L 170 345 Z"
                     fill="#0058DD"
                     fillOpacity="0.08"
                     stroke="#0058DD"
-                    strokeWidth="2"
+                    strokeWidth="2.5"
                   />
                 </svg>
               )}
-              <AnnotationTag
+              <SegmentTag
+                segment="SEG-04 · CH 0+240"
+                inspectionRef="INS-0412"
                 title={noDetectionMode ? 'No pothole detected' : 'Potential Pothole Detected'}
                 className="absolute right-[16px] top-[16px]"
               >
@@ -134,23 +140,35 @@ const CapabilityViewport: React.FC<CapabilityViewportProps> = ({
                     ? '0 regions · Human review available'
                     : '94% Confidence · Suggested region'}
                 </span>
-              </AnnotationTag>
+              </SegmentTag>
             </div>
           </div>
         )}
 
         {activeIndex === 2 && (
           <div className="flex flex-col gap-unit-24">
-            <div className="flex flex-wrap items-baseline justify-between gap-unit-16 pb-unit-16 border-b border-outline">
-              <div>
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-unit-16 items-center pb-unit-16 border-b border-outline">
+              <div className="sm:col-span-7">
                 <div className="type-mono-caption text-on-surface-secondary">
                   Example priority breakdown
                 </div>
                 <div className="type-h3 text-on-surface mt-[4px]">68 / 100 · High</div>
+                <span className="type-mono-caption text-primary">
+                  Estimated severity: Moderate
+                </span>
               </div>
-              <span className="type-mono-caption text-primary">
-                Estimated severity: Moderate
-              </span>
+              <div className="sm:col-span-5">
+                <img
+                  src={rw07.src}
+                  srcSet={rw07.srcSet}
+                  sizes="260px"
+                  alt={rw07.alt}
+                  width={rw07.width}
+                  height={rw07.height}
+                  loading="lazy"
+                  className="w-full h-[84px] object-cover rounded-none"
+                />
+              </div>
             </div>
 
             <table className="w-full text-left border-collapse">
@@ -200,63 +218,88 @@ const CapabilityViewport: React.FC<CapabilityViewportProps> = ({
         {activeIndex === 3 && (
           <div className="flex flex-col gap-unit-16">
             <div className="flex flex-wrap gap-unit-8">
-              {['Priority: High', 'Severity: All', 'Status: Open', 'Road: Seg 04'].map((filter) => (
-                <span
-                  key={filter}
-                  className="type-mono-caption px-[10px] py-[4px] bg-surface rounded-tag text-on-surface-secondary"
-                >
-                  {filter}
-                </span>
-              ))}
+              {['Priority: High', 'Severity: All', 'Status: Open', 'Illustrative map context'].map(
+                (filter) => (
+                  <span
+                    key={filter}
+                    className="type-mono-caption px-[10px] py-[4px] bg-surface rounded-tag text-on-surface-secondary"
+                  >
+                    {filter}
+                  </span>
+                )
+              )}
             </div>
-            <div className="relative w-full h-[280px] bg-surface overflow-hidden">
-              <svg
-                viewBox="0 0 640 280"
-                className="w-full h-full"
-                role="img"
-                aria-label="Static illustrative road segment map with three report markers"
-              >
-                <path d="M 40 220 Q 190 180 320 135 T 600 55" fill="none" stroke="#D8DBE3" strokeWidth="14" />
-                <path d="M 40 220 Q 190 180 320 135 T 600 55" fill="none" stroke="#6985B4" strokeWidth="1.5" strokeDasharray="6 6" />
-                <path d="M 140 30 L 260 250" fill="none" stroke="#D8DBE3" strokeWidth="8" />
-                <path d="M 410 20 L 490 260" fill="none" stroke="#D8DBE3" strokeWidth="8" />
-
-                <g transform="translate(190, 174)">
-                  <circle r="7" fill="#FFFFFF" stroke="#41537A" strokeWidth="2" />
-                  <text x="14" y="4" fill="#41537A" fontSize="12" fontFamily="IBM Plex Mono, monospace">
-                    RPT-104 · MEDIUM
-                  </text>
-                </g>
-                <g transform="translate(328, 132)">
-                  <circle r="9" fill="#0058DD" />
-                  <circle r="15" fill="none" stroke="#0058DD" strokeWidth="1.5" />
-                  <text x="20" y="4" fill="#364056" fontSize="12" fontFamily="IBM Plex Mono, monospace" fontWeight="500">
-                    RPT-108 · HIGH (68)
-                  </text>
-                </g>
-                <g transform="translate(492, 84)">
-                  <circle r="7" fill="#FFFFFF" stroke="#41537A" strokeWidth="2" />
-                  <text x="-126" y="-14" fill="#41537A" fontSize="12" fontFamily="IBM Plex Mono, monospace">
-                    RPT-112 · VERIFIED
-                  </text>
-                </g>
-              </svg>
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-unit-16 items-stretch">
+              <div className="sm:col-span-7 relative h-[260px] overflow-hidden bg-surface">
+                <img
+                  src={rw08.src}
+                  srcSet={rw08.srcSet}
+                  sizes="420px"
+                  alt={rw08.alt}
+                  width={rw08.width}
+                  height={rw08.height}
+                  loading="lazy"
+                  className="w-full h-full object-cover opacity-85"
+                />
+                <div className="absolute left-[22%] top-[58%] bg-surface/[0.92] px-[8px] py-[4px] rounded-tag">
+                  <InspectionPoint chainage="RPT-104" />
+                </div>
+                <div className="absolute left-[46%] top-[42%] bg-surface/[0.94] px-[8px] py-[4px] rounded-tag">
+                  <InspectionPoint chainage="RPT-108 · 68" active />
+                </div>
+                <div className="absolute left-[68%] top-[28%] bg-surface/[0.92] px-[8px] py-[4px] rounded-tag">
+                  <InspectionPoint chainage="RPT-112" />
+                </div>
+              </div>
+              <div className="sm:col-span-5 bg-surface p-unit-16 flex flex-col justify-between">
+                <div className="type-mono-caption text-on-surface-secondary mb-[8px]">
+                  Report list (sample)
+                </div>
+                <div className="space-y-[12px]">
+                  <div className="border-l-2 border-primary pl-[10px]">
+                    <div className="type-small font-medium text-on-surface">RPT-108 · CH 0+240</div>
+                    <div className="type-mono-caption text-on-surface-secondary">High (68) · Assigned</div>
+                  </div>
+                  <div className="border-l-2 border-outline pl-[10px]">
+                    <div className="type-small font-medium text-on-surface">RPT-104 · CH 0+110</div>
+                    <div className="type-mono-caption text-on-surface-secondary">Medium (46) · Under Review</div>
+                  </div>
+                  <div className="border-l-2 border-outline pl-[10px]">
+                    <div className="type-small font-medium text-on-surface">RPT-112 · CH 0+580</div>
+                    <div className="type-mono-caption text-on-surface-secondary">Low (22) · Verified</div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         )}
 
         {activeIndex === 4 && (
-          <div className="flex flex-col gap-unit-24">
-            <p className="type-mono-readout text-on-surface-secondary">
-              Responsibility classification determines repair-assignment eligibility.
-            </p>
-            <div className="space-y-unit-16">
+          <div className="flex flex-col gap-unit-16">
+            <div className="relative w-full h-[140px] overflow-hidden">
+              <img
+                src={rw07.src}
+                srcSet={rw07.srcSet}
+                sizes="600px"
+                alt={rw07.alt}
+                width={rw07.width}
+                height={rw07.height}
+                loading="lazy"
+                className="w-full h-full object-cover opacity-80"
+              />
+              <svg viewBox="0 0 600 140" className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+                <line x1="20" y1="88" x2="220" y2="68" stroke="#0058DD" strokeWidth="4" />
+                <line x1="220" y1="68" x2="410" y2="52" stroke="#0058DD" strokeWidth="4" strokeDasharray="10 6" />
+                <line x1="410" y1="52" x2="580" y2="40" stroke="#6985B4" strokeWidth="4" strokeDasharray="6 6" />
+              </svg>
+            </div>
+            <div className="space-y-unit-8">
               {CAPABILITIES_CONTENT.responsibilityRows.map((row) => (
                 <div
                   key={row.type}
-                  className="bg-surface p-unit-16 sm:p-unit-24 flex flex-col sm:flex-row sm:items-center justify-between gap-unit-16"
+                  className="bg-surface p-unit-16 flex flex-col sm:flex-row sm:items-center justify-between gap-unit-8"
                 >
-                  <span className="type-h3 text-on-surface">{row.type}</span>
+                  <span className="type-small font-medium text-on-surface">{row.type}</span>
                   <StatusIndicator label={row.eligibility} active={row.eligible} />
                 </div>
               ))}
@@ -312,7 +355,6 @@ export const CapabilitiesSection: React.FC = () => {
           <SectionHeading id="capabilities-heading" lines={CAPABILITIES_CONTENT.headlineLines} />
         </div>
 
-        {/* Desktop & Tablet: sticky numbered list + large 7-col viewport */}
         <div className="hidden md:grid grid-cols-8 lg:grid-cols-12 gap-x-unit-24 gap-y-unit-32 items-start">
           <div className="col-span-8 lg:col-span-5 lg:sticky lg:top-[104px]">
             <ul className="border-t border-outline" role="tablist" aria-label="Core capabilities">
@@ -364,7 +406,6 @@ export const CapabilitiesSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Mobile: accordion-style list with inline visual per item */}
         <div className="md:hidden border-t border-outline">
           {CAPABILITIES_CONTENT.items.map((item, idx) => {
             const isOpen = idx === activeIndex;
@@ -399,7 +440,6 @@ export const CapabilitiesSection: React.FC = () => {
           })}
         </div>
 
-        {/* Bottom row: three clear 16px links with arrows */}
         <div className="mt-unit-48 pt-unit-24 border-t border-outline flex flex-wrap items-center justify-between gap-unit-24">
           <div className="flex flex-wrap items-center gap-unit-24 lg:gap-unit-32">
             <a

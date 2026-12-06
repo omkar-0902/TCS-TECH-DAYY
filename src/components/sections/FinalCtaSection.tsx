@@ -1,5 +1,6 @@
 import React from 'react';
 import { CTA_CONTENT } from '../../data/landingContent';
+import { IMAGE_MANIFEST } from '../../data/imageManifest';
 import { Container, PrimaryButton } from '../ui/Primitives';
 import { useBreakpoint, usePrefersReducedMotion, useReveal, useScrollProgress } from '../../motion';
 
@@ -17,7 +18,8 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({ onAction }) =>
   const bp = useBreakpoint();
   const isMobile = bp === 'mobile';
 
-  const clipTop = reduced ? 0 : Math.max(0, 8 * (1 - progress));
+  const rw11 = IMAGE_MANIFEST['RW-11'];
+  const clipTop = reduced ? 0 : Math.max(0, 6 * (1 - progress));
   const imgScale = reduced || isMobile ? 1 : 1.12 - 0.12 * progress;
   const imgParallaxY = reduced || isMobile ? 0 : (progress - 0.5) * 48;
 
@@ -26,31 +28,32 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({ onAction }) =>
       id="cta"
       ref={scrollRef}
       aria-labelledby="cta-heading"
-      className="relative w-full bg-on-surface text-surface overflow-hidden"
-      style={{
-        clipPath: `inset(${clipTop}% 0 0 0)`,
-      }}
+      className="relative w-full bg-[var(--asphalt-900)] text-marking-white overflow-hidden"
+      style={{ clipPath: `inset(${clipTop}% 0 0 0)` }}
     >
       <img
-        src="/images/road-cta-wide.jpg"
-        alt="Wide perspective of a clean two-lane asphalt road stretching toward the horizon"
-        width={1440}
-        height={640}
+        src={rw11.src}
+        srcSet={rw11.srcSet}
+        sizes={rw11.sizes}
+        alt={rw11.alt}
+        width={rw11.width}
+        height={rw11.height}
         loading="lazy"
         decoding="async"
         style={{
+          objectPosition: rw11.focalPoint,
           transform: `translate3d(0, ${imgParallaxY}px, 0) scale(${imgScale})`,
         }}
-        className="absolute inset-0 w-full h-full object-cover object-center rounded-none select-none"
+        className="absolute inset-0 w-full h-full object-cover rounded-none select-none"
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-r from-[#364056]/92 via-[#364056]/72 to-[#364056]/35"
+        className="absolute inset-0 bg-gradient-to-r from-[#12161F]/90 via-[#161B26]/68 to-[#161B26]/25"
       />
 
       <Container className="relative z-10 py-[80px] md:py-[112px] lg:py-[144px]">
         <div ref={revealRef} className="max-w-[780px]">
-          <div className="type-mono text-primary-dark-accent mb-unit-24 flex flex-wrap gap-x-[10px]">
+          <div className="type-mono text-on-dark-accent mb-unit-24 flex flex-wrap gap-x-[10px]">
             {CTA_CONTENT.tagline.split(' ').map((word, idx) => (
               <span
                 key={word}
@@ -68,7 +71,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({ onAction }) =>
 
           <h2
             id="cta-heading"
-            className="font-display text-[34px] sm:text-[44px] lg:text-[58px] leading-[1.06] tracking-[-0.03em] font-medium text-surface mb-unit-24"
+            className="font-display text-[34px] sm:text-[44px] lg:text-[58px] leading-[1.06] tracking-[-0.03em] font-medium text-marking-white mb-unit-24"
           >
             {CTA_CONTENT.headlineLines.map((line) => (
               <span key={line} className="block">
@@ -77,7 +80,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({ onAction }) =>
             ))}
           </h2>
 
-          <p className="type-lead text-surface/90 max-w-[54ch] mb-unit-32">
+          <p className="type-lead text-marking-white/90 max-w-[54ch] mb-unit-32">
             {CTA_CONTENT.body}
           </p>
 
@@ -94,7 +97,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({ onAction }) =>
                 e.preventDefault();
                 onAction?.('sign-in');
               }}
-              className="w-full sm:w-auto text-center type-button text-surface underline underline-offset-4 decoration-1 hover:text-primary-dark-accent transition-colors duration-300 py-[10px] min-h-[44px] inline-flex items-center justify-center whitespace-nowrap"
+              className="w-full sm:w-auto text-center type-button text-marking-white underline underline-offset-4 decoration-1 hover:text-on-dark-accent transition-colors duration-300 py-[10px] min-h-[44px] inline-flex items-center justify-center whitespace-nowrap"
             >
               Sign In
             </a>

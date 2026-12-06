@@ -98,7 +98,6 @@ export const PROBLEM_CONTENT = {
   consequences: [
     { num: '01', text: 'Damage is hard to see in one place.' },
     { num: '02', text: 'Urgency is hard to compare and repair progress hard to track.' },
-    { num: '03', text: 'Damage that returns to the same location is easy to miss.' },
   ],
 };
 
@@ -210,11 +209,10 @@ export const CAPABILITIES_CONTENT = {
     },
   ] as CapabilityItem[],
   priorityFactors: [
-    { factor: 'Damage severity', maxPoints: 35, samplePoints: 24 },
-    { factor: 'Road importance / traffic', maxPoints: 25, samplePoints: 18 },
+    { factor: 'Damage severity', maxPoints: 40, samplePoints: 27 },
+    { factor: 'Road importance / traffic', maxPoints: 30, samplePoints: 22 },
     { factor: 'Nearby sensitive places', maxPoints: 15, samplePoints: 10 },
-    { factor: 'Repeat reports / recurrence', maxPoints: 15, samplePoints: 10 },
-    { factor: 'Waiting time', maxPoints: 10, samplePoints: 6 },
+    { factor: 'Waiting time', maxPoints: 15, samplePoints: 9 },
   ],
   priorityBands: [
     { band: 'Low', range: '0–34' },
@@ -255,7 +253,6 @@ export const CAPABILITIES_CONTENT = {
     'Pending repairs',
     'Overdue work',
     'Verified jobs',
-    'Possible recurrence cases',
   ],
 };
 
